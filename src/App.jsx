@@ -1,11 +1,11 @@
 import './styles/App.css';
-import Nav from './components/Nav';
+import Navbar from './components/Navbar';
 import RestaurantPage from './pages/RestaurantPage';
 
 function App() {
   return (
     <div>
-      <Nav />
+      <Navbar />
       <RestaurantPage />
     </div>
   );
