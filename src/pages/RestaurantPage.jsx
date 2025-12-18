@@ -1,9 +1,13 @@
 import InfiniteScroll from '../components/InfiniteScroll';
-import RestaurantCard from '../components/RestaurantCard';
 
 function RestaurantPage() {
   return (
-    <InfiniteScroll title='Рестораны' uri='/api/v1/restaurant/' card={RestaurantCard} cardType='restaurant' />
+    <div>
+      <div>
+        <h1 className="p-4 text-gray-700">Рестораны</h1>
+      </div>
+      <InfiniteScroll uri='/api/v1/restaurant/' cardType='restaurant' />
+    </div>
   );
 }
 
