@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import axios from 'axios';
 import RestaurantCard from './RestaurantCard';
 
@@ -8,59 +8,73 @@ const cards = {
   restaurant: RestaurantCard,
 };
 
-const InfiniteScroll = (props) => {
+export default function InfiniteScroll({ uri, cardType }) {
   const apiUrl = import.meta.env.VITE_API_URL;
+  const Card = cards[cardType];
+
   const [items, setItems] = useState([]);
-  const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
-  const observer = useRef();
-  const CardComponent = cards[props.cardType];
+
+  const offsetRef = useRef(0);
+  const fetchingRef = useRef(false);
+  const observerRef = useRef(null);
 
   const fetchData = useCallback(async () => {
-    try {
-      const response = await axios.get(
-        `${apiUrl}${props.uri}?limit=${LIMIT}&offset=${offset}`
-      );
-      const newItems = response.data.results;
+    if (fetchingRef.current || !hasMore) return;
 
-      setItems((prevItems) => [...prevItems, ...newItems]);
-      setOffset((prevOffset) => prevOffset + LIMIT);
+    fetchingRef.current = true;
+
+    try {
+      const { data } = await axios.get(
+        `${apiUrl}${uri}?limit=${LIMIT}&offset=${offsetRef.current}`
+      );
+
+      const newItems = data.results ?? [];
+
+      setItems(prev => [...prev, ...newItems]);
+      offsetRef.current += LIMIT;
 
       if (newItems.length < LIMIT) {
         setHasMore(false);
       }
-    } catch (error) {
-      console.error('Error fetching data:', error);
+    } catch (e) {
+      console.error(e);
       setHasMore(false);
+    } finally {
+      fetchingRef.current = false;
     }
-  }, [offset]);
+  }, [apiUrl, uri, hasMore]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
-  const lastItemRef = useCallback(node => {
-    if (observer.current) observer.current.disconnect();
-    observer.current = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && hasMore) {
-        fetchData();
-      }
-    });
-    if (node) observer.current.observe(node);
-  }, [hasMore, fetchData]);
+  const lastItemRef = useCallback(
+    node => {
+      if (observerRef.current) observerRef.current.disconnect();
+
+      observerRef.current = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) fetchData();
+      });
+
+      if (node) observerRef.current.observe(node);
+    },
+    [fetchData]
+  );
 
   return (
     <div>
-      <h1 className='p-4 text-gray-700'>{props.title}</h1>
-      {items.map((item, index) => (
-        <div key={item.id} ref={index === items.length - 1 ? lastItemRef : null}>
-          <CardComponent {...item} />
+      {items.map((item, i) => (
+        <div
+          key={item.id}
+          ref={i === items.length - 1 ? lastItemRef : null}
+        >
+          <Card {...item} />
         </div>
       ))}
+
       {hasMore && <div>Загружаются карточки...</div>}
       {!hasMore && <div>Вы дошли до конца страницы.</div>}
     </div>
   );
-};
-
-export default InfiniteScroll;
+}
