@@ -1,6 +1,6 @@
 const RestaurantCard = (restaurant) => {
   return (
-    <div className="card text-left rounded-lg bg-white p-6 shadow-md outline outline-black/5 dark:bg-gray-800 mb-6">
+    <div className="card max-w-xl text-left rounded-lg bg-white p-6 shadow-md outline outline-black/5 dark:bg-gray-800 mb-6">
       <h2 className="text-2xl pb-2"><a className="!text-teal-500 hover:text-teal-400 transition-colors" href={restaurant.menu_url}>{restaurant.name}</a></h2>
       <p><strong>Адрес:</strong> {restaurant.city}, {restaurant.address}</p>
       <p><strong>Номер телефона:</strong> {restaurant.phone_number}</p>

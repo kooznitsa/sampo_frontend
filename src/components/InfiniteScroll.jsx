@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import RestaurantCard from './RestaurantCard';
 
@@ -8,10 +8,11 @@ const cards = {
   restaurant: RestaurantCard,
 };
 
-export default function InfiniteScroll({ uri, cardType }) {
+export default function InfiniteScroll({ uri, filters }) {
   const apiUrl = import.meta.env.VITE_API_URL;
-  const Card = cards[cardType];
+  const Card = cards[uri];
 
+  const [loading, setLoading] = useState(false);
   const [items, setItems] = useState([]);
   const [hasMore, setHasMore] = useState(true);
 
@@ -19,14 +20,22 @@ export default function InfiniteScroll({ uri, cardType }) {
   const fetchingRef = useRef(false);
   const observerRef = useRef(null);
 
-  const fetchData = useCallback(async () => {
-    if (fetchingRef.current || !hasMore) return;
+  const buildQuery = (filters) =>
+    new URLSearchParams(
+      Object.entries(filters).filter(([_, v]) => v)
+    ).toString();
+
+  const fetchData = useCallback(async (isNewFilter = false) => {
+    if (fetchingRef.current || !hasMore && !isNewFilter) return;
 
     fetchingRef.current = true;
+    if (isNewFilter) setLoading(true);
+
+    const query = buildQuery(filters);
 
     try {
       const { data } = await axios.get(
-        `${apiUrl}${uri}?limit=${LIMIT}&offset=${offsetRef.current}`
+        `${apiUrl}${uri}/?limit=${LIMIT}&offset=${offsetRef.current}&${query}`
       );
 
       const newItems = data.results ?? [];
@@ -42,12 +51,16 @@ export default function InfiniteScroll({ uri, cardType }) {
       setHasMore(false);
     } finally {
       fetchingRef.current = false;
+      if (isNewFilter) setLoading(false);
     }
-  }, [apiUrl, uri, hasMore]);
+  }, [apiUrl, uri, hasMore, filters]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    setItems([]);
+    offsetRef.current = 0;
+    setHasMore(true);
+    fetchData(true);
+  }, [filters]);
 
   const lastItemRef = useCallback(
     node => {
@@ -73,8 +86,10 @@ export default function InfiniteScroll({ uri, cardType }) {
         </div>
       ))}
 
-      {hasMore && <div>Загружаются карточки...</div>}
-      {!hasMore && <div>Вы дошли до конца страницы.</div>}
+      {loading && <div>Загружаются карточки...</div>}
+      {!loading && items.length === 0 && <div>Ничего не найдено.</div>}
+      {!loading && items.length > 0 && hasMore && fetchingRef.current && <div>Загружаются карточки...</div>}
+      {!loading && items.length > 0 && !hasMore && <div>Вы дошли до конца страницы.</div>}
     </div>
   );
 }
