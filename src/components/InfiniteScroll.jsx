@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
+import DishCard from './DishCard';
 import RestaurantCard from './RestaurantCard';
 
 const LIMIT = 10;
 
 const cards = {
+  dish: DishCard,
   restaurant: RestaurantCard,
 };
 
-export default function InfiniteScroll({ uri, filters }) {
+function InfiniteScroll({ uri, filters }) {
   const apiUrl = import.meta.env.VITE_API_URL;
   const Card = cards[uri];
 
@@ -60,7 +62,7 @@ export default function InfiniteScroll({ uri, filters }) {
     offsetRef.current = 0;
     setHasMore(true);
     fetchData(true);
-  }, [filters]);
+  }, [filters, uri]);
 
   const lastItemRef = useCallback(
     node => {
@@ -92,4 +94,6 @@ export default function InfiniteScroll({ uri, filters }) {
       {!loading && items.length > 0 && !hasMore && <div>Вы дошли до конца страницы.</div>}
     </div>
   );
-}
+};
+
+export default InfiniteScroll;
