@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import SandwichButton from './SandwichButton';
 import XButton from './XButton';
 
@@ -6,8 +7,8 @@ function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems = [
-    { name: 'Рестораны', href: '/' },
-    { name: 'Блюда', href: '/dishes' },
+    { name: 'Рестораны', to: '/' },
+    { name: 'Блюда', to: '/dishes' },
   ];
 
   return (
@@ -22,13 +23,13 @@ function Navbar() {
           {/* Desktop Menu */}
           <div className="hidden md:flex space-x-6 items-center">
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.name}
-                href={item.href}
+                to={item.to}
                 className="!text-teal-300 hover:bg-gray-700 px-3 py-2 rounded-md text-l font-medium transition duration-300"
               >
                 {item.name}
-              </a>
+              </Link>
             ))}
           </div>
 
@@ -48,13 +49,14 @@ function Navbar() {
         {isMenuOpen && (
           <div className="md:hidden mt-2">
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.name}
-                href={item.href}
+                to={item.to}
+                onClick={() => setIsMenuOpen(false)}
                 className="block !text-teal-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-base font-medium transition duration-300"
               >
                 {item.name}
-              </a>
+              </Link>
             ))}
           </div>
         )}

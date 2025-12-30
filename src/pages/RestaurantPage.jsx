@@ -4,6 +4,7 @@ import RestaurantForm from '../components/RestaurantForm';
 
 export default function RestaurantPage() {
   const [filters, setFilters] = useState({});
+  const uri = 'restaurant';
 
   return (
     <div className="min-w-xl">
@@ -11,7 +12,7 @@ export default function RestaurantPage() {
         <h1 className="p-4 text-gray-700">Рестораны</h1>
         <RestaurantForm onApply={setFilters} />
       </div>
-      <InfiniteScroll uri='restaurant' filters={filters} />
+      <InfiniteScroll key={uri} uri={uri} filters={filters} />
     </div>
   );
 }
